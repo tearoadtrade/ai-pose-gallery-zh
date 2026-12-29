@@ -2,7 +2,7 @@ import { queryOptions } from '@tanstack/react-query'
 import type { CharacterCardItem, CostumeItem, PortraitItem, PoseGroup, PoseItem } from '@/types/gallery'
 
 export const ANGLES = ['正面', '俯视', '仰视', '侧面', '斜侧'] as const
-export const DATA_VERSION = '20261224-legacy'
+export const DATA_VERSION = '20261229-corgi'
 
 export const PREFERRED_POSE_LINE_ORDER = [
   '全身单人・标准系',
