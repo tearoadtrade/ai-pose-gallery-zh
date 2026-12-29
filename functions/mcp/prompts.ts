@@ -217,7 +217,7 @@ export function buildMcpRecipePrompt(params: {
     const charName = `（${activeCharacter.姓名} · ${activeCharacter.标题}）`
     if (isCorgi) {
       clauses.push(
-        `• 角色设定卡：图${idx}是一张同一只拟人化柯基的设定参考卡${charName}（左侧为同一只柯基的正/侧/背三视图，右侧为服装拆解与配饰细节，不是多只动物，更不是人类）。请严格保持橙白毛、立耳、短腿、偏瘦直立体型与无尾巴 tailless（任何角度都不要长出尾巴）${activeCostume ? '；服装改穿下方服装参考图中的整套穿搭' : '，以及整套服装与配饰'}完全一致；不要复制角色卡的网格排版、边框、色卡或文字标签，仅生成单张完整成图。`,
+        `• 角色设定卡：图${idx}是一张同一只拟人化柯基的设定参考卡${charName}（左侧为同一只柯基的正/侧/背三视图，右侧为服装拆解与配饰细节，不是多只动物，更不是人类）。请严格保持橙白毛、立耳、短腿、直立体型与无尾巴 tailless（任何角度都不要长出尾巴）${activeCostume ? '；服装改穿下方服装参考图中的整套穿搭' : '，以及整套服装与配饰'}完全一致；不要复制角色卡的网格排版、边框、色卡或文字标签，仅生成单张完整成图。`,
       )
     } else if (activeCostume) {
       clauses.push(
@@ -255,7 +255,7 @@ export function buildMcpRecipePrompt(params: {
       : styleInfo.isPhoto
         ? `最终画面中的人物是真人，皮肤真实自然${wear}`
         : `人物的肤色与质感按风格要求呈现${wear}`
-    clauses.push(`• 姿势：按照图${idx}中${isCorgi ? '骨骼线稿' : '人体模型'}的动作和镜头角度摆姿势（${activePose.姿势名称}，${activePose.角度}）${isCorgi ? '，动作按柯基短腿比例适配、不要拉长腿' : ''}；图${idx}只是动作示意，${body}。`)
+    clauses.push(`• 姿势：按照图${idx}中${isCorgi ? '姿势参考图' : '人体模型'}的动作和镜头角度摆姿势（${activePose.姿势名称}，${activePose.角度}）${isCorgi ? '，动作按柯基短腿比例适配、不要拉长腿' : ''}；图${idx}只是动作示意，${body}。`)
     idx++
   }
   if (faceless) {
