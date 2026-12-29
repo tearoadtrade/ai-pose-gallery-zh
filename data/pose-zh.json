@@ -15882,5 +15882,16 @@
     "缩略图": "thumbs/corgi_greet_front.jpg",
     "原图": "img/corgi_greet_front.png",
     "检索": "corgi_greet_front 柯基 厨师系 骨骼 线稿 举爪招呼 举爪招呼・托盘迎客 正面 无尾巴 tailless"
+  },
+  {
+    "id": "corgi_wok_white_front",
+    "体系": "柯基・厨师系（白膜）",
+    "姿势编号": "P006",
+    "分类": "颠勺",
+    "姿势名称": "双爪颠勺・白膜・无尾巴",
+    "角度": "正面",
+    "缩略图": "thumbs/corgi_wok_white_front.jpg",
+    "原图": "img/corgi_wok_white_front.png",
+    "检索": "corgi_wok_white_front 柯基 厨师系 白膜 白模 mannequin 颠勺 双爪颠勺 正面 无尾巴 tailless"
   }
 ]
