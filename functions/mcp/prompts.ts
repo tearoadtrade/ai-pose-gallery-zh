@@ -121,6 +121,11 @@ export function buildMcpRecipePrompt(params: {
   const activeCostume = params.costume || null
   const activePose = params.pose || null
   const faceless = !activeCharacter && !activePortrait && Boolean(activeCostume && activePose)
+  // 柯基类角色（分类/性别为「柯基」或 corgi_ 前缀）走拟人化动物模板，避免写死的人类写真措辞
+  const isCorgi = Boolean(
+    activeCharacter &&
+      (activeCharacter.分类 === '柯基' || activeCharacter.性别 === '柯基' || activeCharacter.id.startsWith('corgi_')),
+  )
 
   const clauses: string[] = []
   let idx = 1
@@ -133,7 +138,11 @@ export function buildMcpRecipePrompt(params: {
       const enChar = enLabels?.characters?.[activeCharacter.id]
       const charName = enChar?.name || activeCharacter.姓名
       const charTitle = enChar?.title || activeCharacter.标题
-      if (activeCostume) {
+      if (isCorgi) {
+        clauses.push(
+          `• Character Sheet (Image ${idx}): Front/side/back turnaround & outfit breakdown sheet of one single anthropomorphic corgi (${charName} · ${charTitle}), NOT multiple animals and NOT a human. Strictly preserve the orange-and-white fur, upright ears, short legs, slim upright body, and tailless rear (no tail in any view)${activeCostume ? '; replace the outfit with the costume reference below' : ', plus the complete outfit and accessories'}. Do not copy grid lines, swatches, or text labels — output a single cohesive artwork.`,
+        )
+      } else if (activeCostume) {
         clauses.push(
           `• Character Sheet (Image ${idx}): Multi-view turnaround sheet of one single character (${charName} · ${charTitle}), NOT multiple people. Strictly keep this character's face shape, facial features, hairstyle, hair color, skin tone, and body proportions; replace the outfit with the costume reference below. Do not copy the sheet's grid borders, color swatches, or text labels — output a single cohesive artwork.`,
         )
@@ -163,7 +172,7 @@ export function buildMcpRecipePrompt(params: {
         enLabels?.costumes?.[activeCostume.id] ||
         activeCostume.服装名称
       clauses.push(
-        `• Outfit (Image ${idx}): Dress the character in the complete outfit and accessories shown in Image ${idx} (${costumeDesc}), faithfully matching every color, cut, fabric texture, and accessory.`,
+        `• Outfit (Image ${idx}): Dress the ${isCorgi ? 'corgi' : 'character'} in the complete outfit and accessories shown in Image ${idx} (${costumeDesc}), faithfully matching every color, cut, fabric texture, and accessory.`,
       )
       costumeIdx = idx
       idx++
@@ -177,7 +186,9 @@ export function buildMcpRecipePrompt(params: {
       const poseNameEn = enLabels?.poses?.[poseGroupKeyLocal(activePose)] || activePose.姿势名称
       const angleEn = enLabels?.terms?.[activePose.角度] || activePose.角度
       clauses.push(
-        `• Pose & Framing (Image ${idx}): Follow the body pose and camera angle in Image ${idx} (${poseNameEn}, ${angleEn}). Use Image ${idx} strictly as pose/composition guidance — render a realistic/styled character${wear}, never a gray 3D mannequin or depth map surface.`,
+        isCorgi
+          ? `• Pose & Framing (Image ${idx}): Follow the body pose and camera angle in Image ${idx} (${poseNameEn}, ${angleEn}), adapted to corgi proportions. Use Image ${idx} strictly as pose/composition guidance — render the same anthropomorphic corgi with short legs and no tail (tailless)${wear}, never a human, never a gray 3D mannequin or depth map surface.`
+          : `• Pose & Framing (Image ${idx}): Follow the body pose and camera angle in Image ${idx} (${poseNameEn}, ${angleEn}). Use Image ${idx} strictly as pose/composition guidance — render a realistic/styled character${wear}, never a gray 3D mannequin or depth map surface.`,
       )
       idx++
     }
@@ -188,10 +199,12 @@ export function buildMcpRecipePrompt(params: {
       return 'Select at least one character card, portrait, costume, or pose reference.'
     }
     const lines = [
-      `Generate one cohesive ${faceless ? 'outfit showcase image' : styleInfo.isPhoto ? 'photorealistic portrait image' : 'character illustration'} based on the ${idx - 1} reference image(s) in order:`,
+      `Generate one cohesive ${isCorgi ? 'anthropomorphic corgi image' : faceless ? 'outfit showcase image' : styleInfo.isPhoto ? 'photorealistic portrait image' : 'character illustration'} based on the ${idx - 1} reference image(s) in order:`,
       ...clauses,
     ]
-    if (styleInfo.prompt_en) {
+    if (isCorgi) {
+      lines.push('• Style: 3D animation render, soft studio lighting, detailed fur texture, 8k crisp detail. Corgi proportions with short legs, natural paws, no tail, cohesive lighting.')
+    } else if (styleInfo.prompt_en) {
       lines.push(`• Style: ${styleInfo.prompt_en} Balanced anatomy, natural hands, cohesive lighting.`)
     }
     lines.push('No text, labels, watermarks, or collage borders in the final image.')
@@ -202,7 +215,11 @@ export function buildMcpRecipePrompt(params: {
   if (activeCharacter) {
     characterIdx = idx
     const charName = `（${activeCharacter.姓名} · ${activeCharacter.标题}）`
-    if (activeCostume) {
+    if (isCorgi) {
+      clauses.push(
+        `• 角色设定卡：图${idx}是一张同一只拟人化柯基的设定参考卡${charName}（左侧为同一只柯基的正/侧/背三视图，右侧为服装拆解与配饰细节，不是多只动物，更不是人类）。请严格保持橙白毛、立耳、短腿、偏瘦直立体型与无尾巴 tailless（任何角度都不要长出尾巴）${activeCostume ? '；服装改穿下方服装参考图中的整套穿搭' : '，以及整套服装与配饰'}完全一致；不要复制角色卡的网格排版、边框、色卡或文字标签，仅生成单张完整成图。`,
+      )
+    } else if (activeCostume) {
       clauses.push(
         `• 角色设定卡：图${idx}是一张同一位角色的设定参考卡${charName}（包含多视角三视图与细节，不是多个人物）。请严格保持该角色的脸型、五官、发型、发色、肤色与身材比例一致；服装改穿下方服装参考图中的整套穿搭；不要复制角色卡的网格排版、边框或文字标签，仅生成单张完整成图。`,
       )
@@ -223,7 +240,7 @@ export function buildMcpRecipePrompt(params: {
   if (activeCostume) {
     costumeIdx = idx
     clauses.push(
-      `• 服装：让人物穿上图${idx}中展示的整套服装和配饰（参考名称：${activeCostume.服装名称}），每件单品的颜色、款式、面料与配饰都以图${idx}为准，名称仅作辅助说明。`,
+      `• 服装：让${isCorgi ? '柯基' : '人物'}穿上图${idx}中展示的整套服装和配饰（参考名称：${activeCostume.服装名称}），每件单品的颜色、款式、面料与配饰都以图${idx}为准，名称仅作辅助说明。`,
     )
     idx++
   }
@@ -233,8 +250,12 @@ export function buildMcpRecipePrompt(params: {
       : characterIdx
         ? `，穿着图${characterIdx}角色设定卡中的完整服装与配饰`
         : ''
-    const body = styleInfo.isPhoto ? `最终画面中的人物是真人，皮肤真实自然${wear}` : `人物的肤色与质感按风格要求呈现${wear}`
-    clauses.push(`• 姿势：按照图${idx}中人体模型的动作和镜头角度摆姿势（${activePose.姿势名称}，${activePose.角度}）；图${idx}只是动作示意，${body}。`)
+    const body = isCorgi
+      ? `最终画面是同一只拟人化柯基，短腿、无尾巴 tailless，不要生成人类${wear}`
+      : styleInfo.isPhoto
+        ? `最终画面中的人物是真人，皮肤真实自然${wear}`
+        : `人物的肤色与质感按风格要求呈现${wear}`
+    clauses.push(`• 姿势：按照图${idx}中${isCorgi ? '骨骼线稿' : '人体模型'}的动作和镜头角度摆姿势（${activePose.姿势名称}，${activePose.角度}）${isCorgi ? '，动作按柯基短腿比例适配、不要拉长腿' : ''}；图${idx}只是动作示意，${body}。`)
     idx++
   }
   if (faceless) {
@@ -244,10 +265,12 @@ export function buildMcpRecipePrompt(params: {
     return '请先选择角色卡或人像/服装/姿势参考图。'
   }
   const lines = [
-    `请根据${activeCharacter ? '提供的角色设定参考' : `提供的 ${idx - 1} 张参考图`}，生成一张完整的${faceless ? '人物穿搭展示图' : styleInfo.isPhoto ? '真实人物照片' : '人物图像'}：`,
+    `请根据${activeCharacter ? '提供的角色设定参考' : `提供的 ${idx - 1} 张参考图`}，生成一张完整的${isCorgi ? '拟人化柯基图像' : faceless ? '人物穿搭展示图' : styleInfo.isPhoto ? '真实人物照片' : '人物图像'}：`,
     ...clauses,
   ]
-  if (styleInfo.prompt_zh) {
+  if (isCorgi) {
+    lines.push('• 风格：3D 动画渲染质感，柔和棚拍光影，毛发细节清晰，8k 高清画质。柯基短腿比例，爪子自然，无尾巴 tailless，光影统一。')
+  } else if (styleInfo.prompt_zh) {
     lines.push(`• 风格：${styleInfo.prompt_zh} ${faceless ? '人物比例协调，手部自然，脸部无五官，光影统一。' : '人物比例协调，手部与五官自然，光影统一。'}`)
   }
   lines.push('画面中没有任何文字、标志或水印。')

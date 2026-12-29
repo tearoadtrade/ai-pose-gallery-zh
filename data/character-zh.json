@@ -32293,12 +32293,46 @@
       "白色",
       "奶油色"
     ],
-    "宽": 576,
-    "高": 1024,
-    "字节数": 53794,
+    "宽": 1920,
+    "高": 1280,
+    "字节数": 357360,
     "缩略图": "thumbs/character/corgi_chef_001.webp",
     "原图": "img/character/corgi_chef_001.webp",
     "检索": "corgi_chef_001 厨师柯基 Chef Corgi 柯基 无尾巴 tailless 柯基 厨师 厨师帽 围裙 无尾巴 tailless 拟人 白色厨师帽・白围裙・无尾巴 白色高厨师帽 + 白色围裙，橙白毛立耳，无尾巴 tailless corgi"
+  },
+  {
+    "id": "corgi_chef_002",
+    "姓名": "厨师柯基・瘦版 Chef Corgi Slim",
+    "性别": "柯基",
+    "年龄": "成年",
+    "身高": "短腿",
+    "画风": "3D动画",
+    "分类": "柯基",
+    "发型": "橙白毛・立耳・无尾巴 tailless",
+    "标题": "白色厨师帽・白围裙・无尾巴",
+    "标签": [
+      "柯基",
+      "厨师",
+      "厨师帽",
+      "围裙",
+      "无尾巴",
+      "tailless",
+      "拟人",
+      "瘦版",
+      "slim"
+    ],
+    "穿搭摘要": "白色高厨师帽 + 白色围裙，橙白毛立耳，无尾巴 tailless corgi",
+    "色卡": [
+      "橙色",
+      "白色",
+      "奶油色"
+    ],
+    "宽": 1920,
+    "高": 1280,
+    "字节数": 313934,
+    "缩略图": "thumbs/character/corgi_chef_002.webp",
+    "原图": "img/character/corgi_chef_002.webp",
+    "检索": "corgi_chef_002 厨师柯基 Chef Corgi 柯基 无尾巴 tailless 柯基 厨师 厨师帽 围裙 无尾巴 tailless 拟人 白色厨师帽・白围裙・无尾巴 白色高厨师帽 + 白色围裙，橙白毛立耳，无尾巴 tailless corgi 瘦版 slim 偏瘦"
   },
   {
     "id": "corgi_police_001",
